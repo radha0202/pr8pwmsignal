@@ -1,0 +1,40 @@
+#include <p18f4520.h>
+#include <delays.h>
+
+#pragma config OSC = HS      // High-speed oscillator
+#pragma config WDT = OFF     // Watchdog Timer disabled
+#pragma config LVP = OFF     // Low-voltage programming disabled
+#pragma config PBADEN = OFF  // PortB<4:0> digital on reset
+
+void main(void)
+{
+    unsigned char dc;
+
+    TRISC = 0;        // Set PORTC as output
+    PORTC = 0;        // Clear PORTC
+
+    // Configure PWM frequency (10 kHz)
+    PR2 = 0b01111100;     // PWM period value
+    T2CON = 0b00000101;   // Timer2 ON, prescaler = 4
+    CCP1CON = 0b00001100; // Configure CCP1 as PWM mode
+    CCP2CON = 0b00001100; // Configure CCP2 as PWM mode
+
+    while (1)
+    {
+        // Increase brightness
+        for (dc = 0; dc < 128; dc++)
+        {
+            CCPR1L = dc;
+            CCPR2L = 128 - dc;
+            Delay10KTCYx(50);  // Small delay
+        }
+
+        // Decrease brightness
+        for (dc = 127; dc > 0; dc--)
+        {
+            CCPR1L = dc;
+            CCPR2L = 128 - dc;
+            Delay10KTCYx(50);  // Small delay
+        }
+    }
+}
